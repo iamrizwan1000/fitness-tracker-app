@@ -12,9 +12,9 @@ This checklist tracks the plan in `PLAN.md`. Checkboxes will be updated as work 
 - [ ] **Backend hosting plan**: where Laravel API will run (and DB/Redis)
 
 ### Milestone A — Foundation (core loop end-to-end)
-- [ ] Backend: API scaffold (`/api/v1`) + versioning approach
-- [ ] Backend: auth (email/password), password reset
-- [ ] Backend: profile onboarding endpoints
+- [x] Backend: API scaffold (`/api/v1`) + versioning approach
+- [x] Backend: auth (email/password), password reset
+- [x] Backend: profile onboarding endpoints
 - [ ] Backend: daily check-in endpoints
 - [ ] Backend: plan storage + retrieval (Today Plan)
 - [ ] Backend: logging endpoints (workout/habit/focus)

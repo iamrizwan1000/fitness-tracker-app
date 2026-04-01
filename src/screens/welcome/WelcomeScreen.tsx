@@ -1,4 +1,3 @@
-import { BlurView } from '@react-native-community/blur';
 import LottieView from 'lottie-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -6,15 +5,15 @@ import {
   FlatList,
   NativeScrollEvent,
   NativeSyntheticEvent,
-  Platform,
   Pressable,
   StyleSheet,
   useWindowDimensions,
   View,
   type ListRenderItemInfo,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenContent } from '../../components/layout';
+import { easeStandard, motionDuration } from '../../lib/motion';
 import { copy } from '../../config/copy';
 import { useTheme } from '../../theme';
 import { AppText, Button, Heading } from '../../components/ui';
@@ -25,26 +24,35 @@ export type WelcomeScreenProps = {
   onComplete: () => void;
 };
 
-const LOTTIE_SIZE = 220;
+const LOTTIE_BASE = 220;
 
 export function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
   const theme = useTheme();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const lottieSize = Math.round(Math.min(LOTTIE_BASE, width * 0.58, height * 0.3));
+  const visualBox = lottieSize + 32;
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<WelcomeSlide>>(null);
   const [index, setIndex] = useState(0);
   const isLast = index === WELCOME_SLIDES.length - 1;
   const contentFade = useRef(new Animated.Value(1)).current;
+  const welcomeFadeRef = useRef<Animated.CompositeAnimation | null>(null);
 
   useEffect(() => {
-    contentFade.setValue(0.92);
-    Animated.spring(contentFade, {
+    contentFade.setValue(0.94);
+    welcomeFadeRef.current?.stop();
+    const anim = Animated.timing(contentFade, {
       toValue: 1,
-      friction: 7,
-      tension: 80,
+      duration: motionDuration.welcomeSlide,
+      easing: easeStandard,
       useNativeDriver: true,
-    }).start();
-  }, [index, contentFade]);
+    });
+    welcomeFadeRef.current = anim;
+    anim.start(({ finished }) => {
+      if (finished) welcomeFadeRef.current = null;
+    });
+    return () => anim.stop();
+  }, [contentFade, index]);
 
   const onScrollEnd = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -79,6 +87,8 @@ export function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
             style={[
               styles.visualWrap,
               {
+                width: visualBox,
+                height: visualBox,
                 backgroundColor: theme.colors.primaryMuted,
                 borderRadius: theme.radii.xl,
               },
@@ -87,7 +97,7 @@ export function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
               source={getWelcomeLottieSource(item.id)}
               autoPlay={isActive}
               loop
-              style={styles.lottie}
+              style={{ width: lottieSize, height: lottieSize }}
               resizeMode="contain"
             />
           </View>
@@ -112,17 +122,29 @@ export function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
         </View>
       );
     },
-    [activeId, contentFade, theme, width],
+    [activeId, contentFade, lottieSize, theme, visualBox, width],
   );
 
   const pillRadius = theme.radii.full;
-  const footerBottomPad = Math.max(insets.bottom, theme.spacing.sm);
+  const listTopPad = insets.top + 40;
+  const [floatingBarHeight, setFloatingBarHeight] = useState(0);
+  const listBottomPad =
+    floatingBarHeight > 0
+      ? floatingBarHeight
+      : theme.spacing.md +
+        24 +
+        theme.spacing.xs +
+        28 +
+        theme.spacing.md +
+        48 +
+        theme.spacing.md +
+        52 +
+        theme.spacing.sm +
+        insets.bottom;
 
   return (
-    <SafeAreaView
-      style={[styles.flex, { backgroundColor: theme.colors.background }]}
-      edges={['top', 'left', 'right']}>
-      <View style={styles.decorTop}>
+    <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
+      <View style={styles.decorTop} pointerEvents="none">
         <View
           style={[
             styles.blob,
@@ -134,119 +156,128 @@ export function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
         />
       </View>
 
-      <FlatList
-        ref={listRef}
-        data={WELCOME_SLIDES}
-        extraData={index}
-        keyExtractor={s => s.id}
-        renderItem={renderSlide}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        bounces={false}
-        onMomentumScrollEnd={onScrollEnd}
-        getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
-      />
-
-      <View
-        style={[
-          styles.footerChrome,
-          {
-            borderTopColor: theme.colors.border,
-            paddingBottom: footerBottomPad,
-          },
-        ]}>
-        {Platform.OS === 'ios' ? (
-          <BlurView
-            style={StyleSheet.absoluteFill}
-            blurType={theme.isDark ? 'materialDark' : 'materialLight'}
-            blurAmount={18}
-            reducedTransparencyFallbackColor={theme.colors.surfaceElevated}
-          />
-        ) : (
-          <View
-            style={[
-              StyleSheet.absoluteFill,
-              {
-                backgroundColor: theme.isDark
-                  ? 'rgba(28, 28, 26, 0.94)'
-                  : 'rgba(248, 246, 242, 0.97)',
-              },
-            ]}
-          />
-        )}
-
-        <ScreenContent style={{ paddingTop: theme.spacing.md }}>
-          <AppText
-            variant="bodySmall"
-            color="secondary"
-            style={[styles.stepLabel, { marginBottom: theme.spacing.xs }]}>
-            {copy.welcome.stepOf(index + 1, WELCOME_SLIDES.length)}
+      <View style={styles.shell}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={copy.accessibility.skipWelcome}
+          hitSlop={14}
+          onPress={onComplete}
+          style={({ pressed }) => [
+            styles.skipFloating,
+            {
+              top: insets.top + 6,
+              right: theme.layout.paddingHorizontal,
+              opacity: pressed ? 0.65 : 1,
+            },
+          ]}>
+          <AppText variant="bodySmall" color="accent" style={{ fontWeight: '600' }}>
+            {copy.welcome.skip}
           </AppText>
+        </Pressable>
 
-          <View
-            style={[
-              styles.dots,
-              {
-                gap: theme.spacing.sm,
-                marginBottom: theme.spacing.md,
-              },
-            ]}>
-            {WELCOME_SLIDES.map((s, i) => (
-              <View
-                key={s.id}
-                style={[
-                  styles.dot,
-                  {
-                    width: i === index ? 24 : 7,
-                    backgroundColor:
-                      i === index ? theme.colors.primary : theme.colors.borderStrong,
-                    borderRadius: theme.radii.full,
-                  },
-                ]}
-              />
-            ))}
-          </View>
+        <FlatList
+          ref={listRef}
+          data={WELCOME_SLIDES}
+          extraData={index}
+          keyExtractor={s => s.id}
+          renderItem={renderSlide}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          bounces={false}
+          onMomentumScrollEnd={onScrollEnd}
+          getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
+          style={styles.scroll}
+          contentInsetAdjustmentBehavior="never"
+          contentContainerStyle={{
+            paddingTop: listTopPad,
+            paddingBottom: listBottomPad,
+          }}
+        />
 
-          <Button
-            variant="primary"
-            fullWidth
-            size="lg"
-            onPress={goNext}
-            style={{ borderRadius: pillRadius }}>
-            {isLast ? copy.welcome.getStarted : copy.welcome.next}
-          </Button>
-
-          <Pressable
-            onPress={onComplete}
-            accessibilityRole="button"
-            accessibilityLabel={copy.accessibility.skipWelcome}
-            style={({ pressed }) => [
-              styles.skipPill,
-              {
-                marginTop: theme.spacing.sm,
-                paddingVertical: theme.spacing.sm,
-                paddingHorizontal: theme.spacing.xl,
-                borderRadius: pillRadius,
-                borderWidth: StyleSheet.hairlineWidth,
-                borderColor: theme.colors.borderStrong,
-                backgroundColor: pressed ? theme.colors.secondaryMuted : theme.colors.surfaceElevated,
-                opacity: pressed ? 0.92 : 1,
-                alignSelf: 'center',
-              },
-            ]}>
-            <AppText variant="bodySmall" color="secondary">
-              {copy.welcome.skip}
+        <View
+          pointerEvents="box-none"
+          style={styles.floatingBar}
+          onLayout={e => setFloatingBarHeight(Math.ceil(e.nativeEvent.layout.height))}>
+          <ScreenContent
+            style={{
+              paddingTop: theme.spacing.md,
+              paddingBottom: theme.spacing.sm + insets.bottom,
+            }}>
+            <AppText
+              variant="bodySmall"
+              color="secondary"
+              style={[styles.stepLabel, { marginBottom: theme.spacing.xs }]}>
+              {copy.welcome.stepOf(index + 1, WELCOME_SLIDES.length)}
             </AppText>
-          </Pressable>
-        </ScreenContent>
+
+            <View
+              style={[
+                styles.dots,
+                {
+                  gap: theme.spacing.sm,
+                  marginBottom: theme.spacing.md,
+                },
+              ]}>
+              {WELCOME_SLIDES.map((s, i) => (
+                <View
+                  key={s.id}
+                  style={[
+                    styles.dot,
+                    {
+                      width: i === index ? 24 : 7,
+                      backgroundColor:
+                        i === index ? theme.colors.primary : theme.colors.borderStrong,
+                      borderRadius: theme.radii.full,
+                    },
+                  ]}
+                />
+              ))}
+            </View>
+
+            {isLast ? (
+              <AppText
+                variant="bodySmall"
+                color="muted"
+                style={[styles.nextHint, { marginBottom: theme.spacing.md }]}>
+                {copy.welcome.nextStepHint}
+              </AppText>
+            ) : (
+              <View style={{ height: theme.spacing.md }} />
+            )}
+
+            <Button
+              variant="primary"
+              fullWidth
+              size="lg"
+              onPress={goNext}
+              style={{ borderRadius: pillRadius }}>
+              {isLast ? copy.welcome.getStarted : copy.welcome.next}
+            </Button>
+          </ScreenContent>
+        </View>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
+  root: { flex: 1 },
+  shell: { flex: 1, position: 'relative' },
+  scroll: { flex: 1 },
+  floatingBar: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 25,
+  },
+  skipFloating: {
+    position: 'absolute',
+    zIndex: 30,
+    paddingVertical: 8,
+    paddingLeft: 12,
+  },
   decorTop: {
     ...StyleSheet.absoluteFillObject,
     pointerEvents: 'none',
@@ -262,7 +293,6 @@ const styles = StyleSheet.create({
   slide: {
     flex: 1,
     justifyContent: 'center',
-    paddingBottom: 8,
   },
   slideInner: {
     flex: 1,
@@ -270,16 +300,14 @@ const styles = StyleSheet.create({
   },
   visualWrap: {
     alignSelf: 'center',
-    width: LOTTIE_SIZE + 32,
-    height: LOTTIE_SIZE + 32,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 28,
     overflow: 'hidden',
   },
-  lottie: {
-    width: LOTTIE_SIZE,
-    height: LOTTIE_SIZE,
+  nextHint: {
+    textAlign: 'center',
+    lineHeight: 20,
   },
   copy: {
     gap: 12,
@@ -289,11 +317,6 @@ const styles = StyleSheet.create({
   },
   body: {
     textAlign: 'center',
-  },
-  footerChrome: {
-    position: 'relative',
-    overflow: 'hidden',
-    borderTopWidth: StyleSheet.hairlineWidth,
   },
   stepLabel: {
     textAlign: 'center',
@@ -307,9 +330,5 @@ const styles = StyleSheet.create({
   },
   dot: {
     height: 7,
-  },
-  skipPill: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

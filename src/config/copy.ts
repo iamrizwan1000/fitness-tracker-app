@@ -50,7 +50,8 @@ export const copy = {
   auth: {
     login: {
       title: 'Welcome back',
-      subtitle: 'Sign in to keep your streak and Today plan on track.',
+      subtitle:
+        'Sign in to sync your plan. If you haven’t finished the quick training setup yet, you’ll continue right after this.',
       submit: 'Log in',
       forgotPassword: 'Forgot password?',
       noAccount: 'No account?',
@@ -58,7 +59,8 @@ export const copy = {
     },
     register: {
       title: 'Create account',
-      subtitle: 'You’ll get a verification email to activate your training log.',
+      subtitle:
+        'Create your account, then answer a few questions so we can match volume and equipment to you.',
       submit: 'Create account',
       alreadyRegistered: 'Already registered?',
       logIn: 'Log in',
@@ -90,6 +92,9 @@ export const copy = {
     getStarted: 'Get started',
     skip: 'Skip for now',
     stepOf: (step: number, total: number) => `Step ${step} of ${total}`,
+    /** Shown under the primary action — explains sign-in comes before training setup. */
+    nextStepHint:
+      'Next you’ll sign in or create an account. After that, a short setup tailors your plan (goal, schedule, equipment).',
   },
 
   welcomeSlides: [
@@ -117,7 +122,8 @@ export const copy = {
   ] satisfies WelcomeSlide[],
 
   onboarding: {
-    title: 'Quick setup',
+    /** Aligns with PUT /me/profile and GET /me profile shape in docs/api-response/onboarding-profile-api-responses.md */
+    title: 'Your profile',
     stepOf: (step: number, total: number) => `Step ${step} of ${total}`,
     back: 'Back',
     next: 'Continue',
@@ -126,31 +132,52 @@ export const copy = {
     later: 'You can change this later in Settings.',
 
     steps: {
-      name: {
-        title: 'What should we call you?',
-        body: 'A first name is enough. It helps the app feel personal.',
-        label: 'Name',
-        placeholder: 'e.g. Waqar',
+      /** Doc “step 1” example: goal + minutes_per_day */
+      goalTime: {
+        title: 'Goal & daily time',
+        body: 'Choose your goal and roughly how many minutes per day you can train.',
+        goalLabel: 'Goal',
+        minutesLabel: 'Minutes per day',
       },
-      goal: {
-        title: 'What’s your main goal?',
-        body: 'We’ll tailor the daily plan to match what you care about most.',
+      /** profile.experience_level on GET /me */
+      experience: {
+        title: 'Training experience',
+        body: 'We’ll scale volume and complexity to match where you are today.',
       },
-      schedule: {
-        title: 'What’s a realistic schedule?',
-        body: 'Pick what you can repeat. Consistency beats intensity.',
+      /** Doc “step 2” example: equipment, days_per_week, units; timezone from device */
+      plan: {
+        title: 'Schedule, units & equipment',
+        body: 'How many days per week, metric or imperial, and what equipment you can use.',
         daysLabel: 'Days per week',
-        minutesLabel: 'Minutes per session',
-      },
-      equipment: {
-        title: 'What equipment do you have?',
-        body: 'So we avoid recommending workouts you can’t do.',
+        unitsLabel: 'Units',
+        equipmentLabel: 'Equipment',
       },
       done: {
         title: 'You’re set',
-        body: 'We’ll start simple and adapt as you log days.',
+        body: 'We’ll start simple and adapt as you log. Review below, then tap Finish.',
+        recapHeading: 'Your profile',
+        recapTapHint: 'Tap a row to go back and change your answer.',
       },
     },
+
+    /** Shown on plan step; timezone is still synced from the device. */
+    timezoneLine: (tz: string) => `Scheduling uses your device timezone: ${tz}.`,
+
+    /** Human-readable labels for the review screen (tap row to edit). */
+    recapLabels: {
+      goal: 'Main goal',
+      experience_level: 'Experience level',
+      minutes_per_day: 'Minutes per day',
+      days_per_week: 'Days per week',
+      units: 'Units',
+      equipment: 'Equipment',
+      timezone: 'Timezone',
+    } as const,
+
+    /** Shown under timezone on the review screen — row is not tappable. */
+    recapTimezoneNote: 'From your device. Sent with your profile; not editable here.',
+
+    recapEdit: 'Edit',
 
     goalOptions: {
       lose_fat: 'Lose fat',
@@ -166,6 +193,17 @@ export const copy = {
       bands: 'Bands',
       full_gym: 'Full gym',
       mixed: 'A mix',
+    },
+
+    experienceOptions: {
+      beginner: 'Beginner',
+      intermediate: 'Intermediate',
+      advanced: 'Advanced',
+    },
+
+    unitsOptions: {
+      metric: 'Metric',
+      imperial: 'Imperial',
     },
   },
 
@@ -184,6 +222,9 @@ export const copy = {
     weekRatio: '0 / 7',
     weekHint: 'Workouts logged — start your streak from the plan tab.',
     logOut: 'Log out',
+    /** Shown under the log out action — onboarding runs once per device/account completion, not every sign-in. */
+    logOutHint:
+      'Signing out returns you to the login screen. Finished training setup stays complete when you come back.',
     themeTools: 'Theme & form tools',
     replayWelcome: 'Replay welcome (dev)',
     closeThemeTools: 'Close theme tools',

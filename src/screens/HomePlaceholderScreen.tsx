@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 import { ScreenContent, SurfaceCard } from '../components/layout';
 import { AppText, Button, Heading } from '../components/ui';
 import { copy } from '../config/copy';
+import { clearOnboardingLocalState } from '../storage/onboardingStorage';
 import { resetWelcomeCompletion } from '../storage/welcomeStorage';
 import { ThemeShowcaseScreen } from './ThemeShowcaseScreen';
 import { useTheme } from '../theme';
@@ -20,6 +21,8 @@ export function HomePlaceholderScreen({ onResetWelcome }: HomePlaceholderScreenP
 
   const handleReplayWelcome = useCallback(async () => {
     await resetWelcomeCompletion();
+    // Clear onboarding too so after welcome you can run through sign-in → training setup again.
+    await clearOnboardingLocalState();
     onResetWelcome?.();
   }, [onResetWelcome]);
 
@@ -85,6 +88,9 @@ export function HomePlaceholderScreen({ onResetWelcome }: HomePlaceholderScreenP
             <Button variant="outline" fullWidth onPress={handleLogout}>
               {copy.home.logOut}
             </Button>
+            <AppText variant="caption" color="muted" style={{ textAlign: 'center' }}>
+              {copy.home.logOutHint}
+            </AppText>
             {__DEV__ ? (
               <View style={{ gap: theme.spacing.sm }}>
                 <Button variant="secondary" fullWidth onPress={() => setShowThemeDev(true)}>

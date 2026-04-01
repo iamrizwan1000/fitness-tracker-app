@@ -9,11 +9,19 @@ export type OnboardingGoal =
 
 export type OnboardingEquipment = 'none' | 'dumbbells' | 'full_gym' | 'bands' | 'mixed';
 
+/** Maps to API `experience_level`: Beginner | Intermediate | Advanced */
+export type OnboardingExperienceLevel = 'beginner' | 'intermediate' | 'advanced';
+
+/** Maps to API `units`: Metric | Imperial */
+export type OnboardingUnits = 'metric' | 'imperial';
+
 export type OnboardingProfile = {
-  name?: string;
   goal?: OnboardingGoal;
+  experienceLevel?: OnboardingExperienceLevel;
   daysPerWeek?: 2 | 3 | 4 | 5 | 6;
   minutesPerSession?: 15 | 20 | 30 | 45 | 60;
+  /** Defaults to metric in UI if unset; always sent on sync. */
+  units?: OnboardingUnits;
   equipment?: OnboardingEquipment;
 };
 
@@ -31,6 +39,12 @@ export async function markOnboardingCompleted(): Promise<void> {
 
 export async function resetOnboardingCompletion(): Promise<void> {
   await AsyncStorage.removeItem(ONBOARDING_COMPLETED_KEY);
+}
+
+/** Clears completion flag and saved answers (e.g. dev “replay” flow). */
+export async function clearOnboardingLocalState(): Promise<void> {
+  await AsyncStorage.removeItem(ONBOARDING_COMPLETED_KEY);
+  await AsyncStorage.removeItem(ONBOARDING_PROFILE_KEY);
 }
 
 export async function loadOnboardingProfile(): Promise<OnboardingProfile> {

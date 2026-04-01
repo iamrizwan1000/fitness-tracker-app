@@ -8,8 +8,8 @@ This is the backend-only checklist to keep Laravel implementation aligned with:
 Copy this file into the React Native repo too (read-only) so mobile dev always knows backend progress/state.
 
 ### Backend setup
-- [ ] Decide auth approach (Sanctum vs JWT) and document it in `docs/API_CONTRACT.md`
-- [ ] Configure API versioning (`/api/v1`) routing conventions
+- [x] Decide auth approach (Sanctum vs JWT) and document it in `docs/API_CONTRACT.md`
+- [x] Configure API versioning (`/api/v1`) routing conventions
 - [ ] Configure CORS for mobile app
 - [ ] Configure environments (local/staging/prod) + secrets handling
 
@@ -24,12 +24,13 @@ Copy this file into the React Native repo too (read-only) so mobile dev always k
 - [ ] Add indexes for: (user_id, date) on day-based tables
 
 ### API contract implementation (Milestone A)
-- [ ] Implement `POST /auth/register`
-- [ ] Implement `POST /auth/login`
-- [ ] Implement `POST /auth/logout`
-- [ ] Implement password reset endpoints (`/auth/password/forgot`, `/auth/password/reset`)
-- [ ] Implement `GET /me`
-- [ ] Implement `PUT /me/profile`
+- [x] Implement `POST /auth/register`
+- [x] Implement `POST /auth/login`
+- [x] Implement `POST /auth/logout`
+- [x] Implement password reset endpoints (`/auth/password/forgot`, `/auth/password/reset`)
+- [x] Add email verification send + verify + resend endpoints
+- [x] Implement `GET /me`
+- [x] Implement `PUT /me/profile`
 - [ ] Implement `POST /daily-checkins`
 - [ ] Implement `GET /today` (single “home screen” aggregator)
 - [ ] Implement `POST /today/complete`

@@ -14,6 +14,7 @@ import {
   getStoredUserJson,
   persistSession,
 } from '../storage/authStorage';
+import { syncOnboardingProfile } from '../onboarding/syncOnboardingProfile';
 
 type AuthState = {
   token: string | null;
@@ -53,6 +54,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             user: JSON.parse(userJson) as AuthUser,
             ready: true,
           });
+          try {
+            await syncOnboardingProfile(token);
+          } catch (e) {
+            if (__DEV__) {
+              console.warn('Onboarding profile sync failed', e);
+            }
+          }
         } else {
           setState({ token: null, user: null, ready: true });
         }
@@ -70,6 +78,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signIn = useCallback(async (token: string, user: AuthUser) => {
     await persistSession(token, JSON.stringify(user));
     setState({ token, user, ready: true });
+    try {
+      await syncOnboardingProfile(token);
+    } catch (e) {
+      if (__DEV__) {
+        console.warn('Onboarding profile sync failed', e);
+      }
+    }
   }, []);
 
   const refreshUser = useCallback(async (user: AuthUser) => {
