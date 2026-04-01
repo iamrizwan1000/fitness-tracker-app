@@ -1,9 +1,14 @@
 /**
  * @format
+ * Keep this file light: register the app name before loading the full app tree.
+ * A failing import in App would otherwise skip AppRegistry.registerComponent.
  */
 
+import 'react-native-gesture-handler';
 import { AppRegistry } from 'react-native';
-import App from './App';
+import { enableScreens } from 'react-native-screens';
 import { name as appName } from './app.json';
 
-AppRegistry.registerComponent(appName, () => App);
+enableScreens();
+
+AppRegistry.registerComponent(appName, () => require('./App').default);
