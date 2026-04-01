@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View, type ViewProps } from 'react-native';
+import { Platform, StyleSheet, View, type ViewProps } from 'react-native';
 import { useTheme } from '../../theme';
 
 export type SurfaceCardVariant = 'elevated' | 'flat' | 'inset';
@@ -7,9 +7,9 @@ export type SurfaceCardVariant = 'elevated' | 'flat' | 'inset';
 export type SurfaceCardProps = ViewProps & {
   children: React.ReactNode;
   /**
-   * `elevated` — forms, summaries (soft shadow).
-   * `flat` — list rows, secondary blocks (hairline border).
-   * `inset` — grouped metrics / quiet sections (muted fill, no shadow).
+   * `elevated` — primary cards (soft float, minimal border).
+   * `flat` — nested rows / forms (clean white on canvas).
+   * `inset` — quiet metrics (soft tint, no shadow).
    */
   variant?: SurfaceCardVariant;
 };
@@ -23,6 +23,7 @@ export function SurfaceCard({
   const theme = useTheme();
 
   if (variant === 'elevated') {
+    const borderTint = theme.isDark ? theme.colors.border : 'rgba(26, 34, 31, 0.07)';
     return (
       <View
         style={[
@@ -31,13 +32,19 @@ export function SurfaceCard({
             backgroundColor: theme.colors.surfaceElevated,
             borderRadius: theme.radii.xl,
             borderWidth: StyleSheet.hairlineWidth,
-            borderColor: theme.colors.border,
+            borderColor: borderTint,
             padding: theme.spacing.xxl,
-            shadowColor: '#0D1210',
-            shadowOffset: { width: 0, height: 6 },
-            shadowOpacity: theme.isDark ? 0.45 : 0.08,
-            shadowRadius: 20,
-            elevation: 4,
+            ...Platform.select({
+              ios: {
+                shadowColor: '#0D1210',
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: theme.isDark ? 0.45 : 0.07,
+                shadowRadius: 14,
+              },
+              default: {
+                elevation: 3,
+              },
+            }),
           },
           style,
         ]}
@@ -72,7 +79,7 @@ export function SurfaceCard({
       style={[
         styles.fill,
         {
-          backgroundColor: theme.colors.primaryMuted,
+          backgroundColor: theme.colors.surfaceSoft,
           borderRadius: theme.radii.lg,
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: theme.colors.border,

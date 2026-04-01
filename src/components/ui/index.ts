@@ -1,4 +1,10 @@
 export { AppText, type AppTextProps, type AppTextVariant } from './AppText';
+export {
+  IconBubble,
+  type IconBubbleProps,
+  type IconBubbleSize,
+  type IconBubbleTone,
+} from './IconBubble';
 export { Heading, type HeadingProps, type HeadingLevel } from './Heading';
 export { FormField, type FormFieldProps } from './FormField';
 export {
@@ -15,3 +21,4 @@ export { TextArea, type TextAreaProps } from './TextArea';
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { RadioGroup, RadioOption, type RadioGroupProps, type RadioOptionProps } from './Radio';
 export { SwitchField, type SwitchFieldProps } from './SwitchField';
+export { QuickPickChip, type QuickPickChipProps } from './QuickPickChip';

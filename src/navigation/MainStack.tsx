@@ -2,6 +2,10 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React from 'react';
 import { Platform } from 'react-native';
 import { copy } from '../config/copy';
+import { DailyCheckinScreen } from '../screens/daily/DailyCheckinScreen';
+import { FocusLogScreen } from '../screens/daily/FocusLogScreen';
+import { HabitLogScreen } from '../screens/daily/HabitLogScreen';
+import { WorkoutLogScreen } from '../screens/daily/WorkoutLogScreen';
 import { HomePlaceholderScreen } from '../screens/HomePlaceholderScreen';
 import { useTheme } from '../theme';
 import type { MainStackParamList } from './types';
@@ -28,18 +32,53 @@ export function MainStackNavigator({ onReplayWelcome }: MainStackNavigatorProps)
           color: theme.colors.textPrimary,
           fontWeight: '700',
         },
-        headerLargeTitle: Platform.OS === 'ios',
-        headerShadowVisible: false,
+        headerLargeTitle: false,
+        headerShadowVisible: Platform.OS === 'ios',
         contentStyle: { backgroundColor: theme.colors.background },
       }}>
       <Stack.Screen
         name="Home"
         options={{
           title: copy.nav.homeTitle,
-          headerLargeTitle: Platform.OS === 'ios',
         }}>
         {() => <HomePlaceholderScreen onResetWelcome={onReplayWelcome} />}
       </Stack.Screen>
+      <Stack.Screen
+        name="DailyCheckin"
+        component={DailyCheckinScreen}
+        options={{
+          title: copy.dailyLoop.checkinTitle,
+          headerBackTitle: copy.common.back,
+          headerLargeTitle: false,
+        }}
+      />
+      <Stack.Screen
+        name="WorkoutLog"
+        component={WorkoutLogScreen}
+        options={{
+          title: copy.dailyLoop.workoutLogTitle,
+          headerBackTitle: copy.common.back,
+          headerLargeTitle: false,
+        }}
+      />
+      <Stack.Screen
+        name="HabitLog"
+        component={HabitLogScreen}
+        options={{
+          title: copy.dailyLoop.habitLogTitle,
+          headerBackTitle: copy.common.back,
+          headerLargeTitle: false,
+        }}
+      />
+      <Stack.Screen
+        name="FocusLog"
+        component={FocusLogScreen}
+        options={{
+          title: copy.dailyLoop.focusLogTitle,
+          headerBackTitle: copy.common.back,
+          headerLargeTitle: false,
+        }}
+      />
     </Stack.Navigator>
   );
 }

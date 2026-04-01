@@ -1,17 +1,12 @@
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import React from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { copy } from '../../config/copy';
 import type { AuthStackParamList } from '../../navigation/types';
 import { useTheme } from '../../theme';
+import { PressableScale } from '../interaction';
 import { ScreenContent, SurfaceCard } from '../layout';
 import { AppText } from '../ui/AppText';
 import { AuthAmbient } from './AuthAmbient';
@@ -52,27 +47,29 @@ export function AuthScreenShell({ children, showBack, navigation }: Props) {
             ]}>
             <ScreenContent style={{ gap: theme.spacing.lg }}>
               {showBack && navigation ? (
-                <Pressable
+                <PressableScale
                   accessibilityRole="button"
                   accessibilityLabel={copy.common.goBackA11y}
                   hitSlop={12}
                   onPress={() => navigation.goBack()}
-                  style={({ pressed }) => [
-                    styles.backRow,
-                    { opacity: pressed ? 0.65 : 1 },
-                  ]}>
+                  style={styles.backRow}
+                  pressedScale={0.97}>
                   <AppText variant="bodySmall" color="accent" style={styles.backChevron}>
                     {copy.common.backChevron}
                   </AppText>
                   <AppText variant="bodySmall" color="secondary">
                     {copy.common.back}
                   </AppText>
-                </Pressable>
+                </PressableScale>
               ) : null}
-              <AuthWordmark />
-              <SurfaceCard variant="elevated" style={{ gap: theme.spacing.lg }}>
-                {children}
-              </SurfaceCard>
+              <Animated.View entering={FadeIn.duration(280)}>
+                <AuthWordmark />
+              </Animated.View>
+              <Animated.View entering={FadeInDown.duration(420).delay(90)}>
+                <SurfaceCard variant="elevated" style={{ gap: theme.spacing.lg }}>
+                  {children}
+                </SurfaceCard>
+              </Animated.View>
             </ScreenContent>
           </ScrollView>
         </KeyboardAvoidingView>

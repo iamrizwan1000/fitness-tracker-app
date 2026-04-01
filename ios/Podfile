@@ -47,5 +47,21 @@ target 'FitnessMobileApp' do
       end
       aggregate_target.user_project.save
     end
+
+    # Reanimated 3.17 + RN 0.84 prebuilt Hermes: Debug enables HERMES_ENABLE_DEBUGGER, which pulls
+    # hermes/inspector headers that are not present in the prebuilt layout (RuntimeAdapter.h).
+    # RCT-Folly for this toolchain matches ReactCodegen with FOLLY_CFG_NO_COROUTINES=1 (no folly/coro).
+    reanimated_xcconfigs = Dir[File.join(__dir__, 'Pods/Target Support Files/RNReanimated/RNReanimated.*.xcconfig')]
+    reanimated_xcconfigs.each do |path|
+      next unless File.file?(path)
+
+      contents = File.read(path)
+      original = contents.dup
+      contents.gsub!('HERMES_ENABLE_DEBUGGER=1', 'HERMES_ENABLE_DEBUGGER=0')
+      unless contents.include?('FOLLY_CFG_NO_COROUTINES=1')
+        contents.sub!(/^(OTHER_CFLAGS = .*)/) { "#{$1} -DFOLLY_CFG_NO_COROUTINES=1" }
+      end
+      File.write(path, contents) if contents != original
+    end
   end
 end

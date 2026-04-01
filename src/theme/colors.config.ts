@@ -8,6 +8,8 @@ export type ThemeColors = {
   background: string;
   surface: string;
   surfaceElevated: string;
+  /** Quiet panels (stats, inset cards) — neutral, not heavy gray-on-gray. */
+  surfaceSoft: string;
   border: string;
   borderStrong: string;
   primary: string;
@@ -51,21 +53,22 @@ export type ThemeColors = {
 
 export const colorsConfig: Record<'light' | 'dark', ThemeColors> = {
   light: {
-    background: '#EFECE6',
-    surface: '#F8F6F2',
+    background: '#F2F5F4',
+    surface: '#FFFFFF',
     surfaceElevated: '#FFFFFF',
-    border: '#E0DBD3',
-    borderStrong: '#C9C2B8',
+    surfaceSoft: '#E8EFEC',
+    border: '#DFE6E3',
+    borderStrong: '#C5CEC9',
 
     /** Deep teal — reads as “active / health” without default blue */
-    primary: '#2F7A68',
-    primaryPressed: '#256658',
+    primary: '#2C6F5F',
+    primaryPressed: '#245A4D',
     primaryMuted: '#D4EBE4',
     onPrimary: '#FAFFFD',
 
-    secondary: '#6D7F7A',
-    secondaryPressed: '#5A6A66',
-    secondaryMuted: '#E6EAE8',
+    secondary: '#5C6D68',
+    secondaryPressed: '#4D5C57',
+    secondaryMuted: '#EEF2F1',
     onSecondary: '#FAFFFD',
 
     /** Warm coral — streaks, links, secondary CTAs (energy vs. calm primary) */
@@ -81,9 +84,9 @@ export const colorsConfig: Record<'light' | 'dark', ThemeColors> = {
     danger: '#B54A42',
     dangerMuted: '#F8E8E6',
 
-    textPrimary: '#1C2421',
-    textSecondary: '#4A5450',
-    textMuted: '#7D8782',
+    textPrimary: '#1A221F',
+    textSecondary: '#4A5753',
+    textMuted: '#6B7773',
     textInverse: '#FAFFFD',
 
     inputBackground: '#FFFFFF',
@@ -104,11 +107,12 @@ export const colorsConfig: Record<'light' | 'dark', ThemeColors> = {
     scrim: 'rgba(28, 36, 33, 0.55)',
   },
   dark: {
-    background: '#0D1210',
-    surface: '#161D1A',
-    surfaceElevated: '#1E2824',
+    background: '#0C100E',
+    surface: '#141B18',
+    surfaceElevated: '#1A2320',
+    surfaceSoft: '#1E2925',
     border: '#2A3430',
-    borderStrong: '#3A4540',
+    borderStrong: '#3D4843',
 
     primary: '#5DD4B0',
     primaryPressed: '#4AB89A',
