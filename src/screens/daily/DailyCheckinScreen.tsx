@@ -23,11 +23,11 @@ import { AppText, Button, IconBubble, TextArea, TextField } from '../../componen
 import { copy } from '../../config/copy';
 import { formatLongDisplayDate } from '../../lib/formatDisplayDate';
 import { localYmd } from '../../lib/localDate';
-import type { MainStackParamList } from '../../navigation/types';
+import type { TodayStackParamList } from '../../navigation/types';
 import { useTheme } from '../../theme';
 
-type Nav = NativeStackNavigationProp<MainStackParamList, 'DailyCheckin'>;
-type Route = RouteProp<MainStackParamList, 'DailyCheckin'>;
+type Nav = NativeStackNavigationProp<TodayStackParamList, 'DailyCheckin'>;
+type Route = RouteProp<TodayStackParamList, 'DailyCheckin'>;
 
 function RatingRow({
   label,

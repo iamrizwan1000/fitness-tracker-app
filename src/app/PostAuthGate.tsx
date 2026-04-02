@@ -5,7 +5,8 @@ import { useAuth } from '../auth/AuthContext';
 import { easeStandard, motionDuration } from '../lib/motion';
 import { syncOnboardingProfile } from '../onboarding/syncOnboardingProfile';
 import { AuthStackNavigator } from '../navigation/AuthStack';
-import { MainStackNavigator } from '../navigation/MainStack';
+import { MainAppActionsProvider } from '../navigation/MainAppActionsContext';
+import { MainTabsNavigator } from '../navigation/MainTabs';
 import { SetupWizardScreen } from '../screens/onboarding/SetupWizardScreen';
 import { useTheme } from '../theme';
 import {
@@ -155,13 +156,11 @@ export function PostAuthGate({ onReplayWelcome }: PostAuthGateProps) {
           onComplete={() => void finishOnboarding()}
         />
       ) : (
-        <NavigationContainer theme={navTheme}>
-          {token ? (
-            <MainStackNavigator onReplayWelcome={onReplayWelcome} />
-          ) : (
-            <AuthStackNavigator />
-          )}
-        </NavigationContainer>
+        <MainAppActionsProvider onReplayWelcome={onReplayWelcome}>
+          <NavigationContainer theme={navTheme}>
+            {token ? <MainTabsNavigator /> : <AuthStackNavigator />}
+          </NavigationContainer>
+        </MainAppActionsProvider>
       )}
     </Animated.View>
   );

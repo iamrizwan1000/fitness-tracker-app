@@ -8,29 +8,22 @@ import { HabitLogScreen } from '../screens/daily/HabitLogScreen';
 import { WorkoutLogScreen } from '../screens/daily/WorkoutLogScreen';
 import { HomePlaceholderScreen } from '../screens/HomePlaceholderScreen';
 import { useTheme } from '../theme';
-import type { MainStackParamList } from './types';
+import type { TodayStackParamList } from './types';
 
-const Stack = createNativeStackNavigator<MainStackParamList>();
+const Stack = createNativeStackNavigator<TodayStackParamList>();
 
-type MainStackNavigatorProps = {
-  onReplayWelcome: () => void;
-};
-
-export function MainStackNavigator({ onReplayWelcome }: MainStackNavigatorProps) {
+export function TodayStackNavigator() {
   const theme = useTheme();
 
   return (
     <Stack.Navigator
       screenOptions={{
+        freezeOnBlur: true,
         headerStyle: { backgroundColor: theme.colors.surface },
         headerTintColor: theme.colors.textPrimary,
         headerTitleStyle: {
           color: theme.colors.textPrimary,
           fontWeight: '600',
-        },
-        headerLargeTitleStyle: {
-          color: theme.colors.textPrimary,
-          fontWeight: '700',
         },
         headerLargeTitle: false,
         headerShadowVisible: Platform.OS === 'ios',
@@ -38,18 +31,15 @@ export function MainStackNavigator({ onReplayWelcome }: MainStackNavigatorProps)
       }}>
       <Stack.Screen
         name="Home"
-        options={{
-          title: copy.nav.homeTitle,
-        }}>
-        {() => <HomePlaceholderScreen onResetWelcome={onReplayWelcome} />}
-      </Stack.Screen>
+        options={{ title: copy.nav.homeTitle }}
+        component={HomePlaceholderScreen}
+      />
       <Stack.Screen
         name="DailyCheckin"
         component={DailyCheckinScreen}
         options={{
           title: copy.dailyLoop.checkinTitle,
           headerBackTitle: copy.common.back,
-          headerLargeTitle: false,
         }}
       />
       <Stack.Screen
@@ -58,7 +48,6 @@ export function MainStackNavigator({ onReplayWelcome }: MainStackNavigatorProps)
         options={{
           title: copy.dailyLoop.workoutLogTitle,
           headerBackTitle: copy.common.back,
-          headerLargeTitle: false,
         }}
       />
       <Stack.Screen
@@ -67,7 +56,6 @@ export function MainStackNavigator({ onReplayWelcome }: MainStackNavigatorProps)
         options={{
           title: copy.dailyLoop.habitLogTitle,
           headerBackTitle: copy.common.back,
-          headerLargeTitle: false,
         }}
       />
       <Stack.Screen
@@ -76,7 +64,6 @@ export function MainStackNavigator({ onReplayWelcome }: MainStackNavigatorProps)
         options={{
           title: copy.dailyLoop.focusLogTitle,
           headerBackTitle: copy.common.back,
-          headerLargeTitle: false,
         }}
       />
     </Stack.Navigator>

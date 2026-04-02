@@ -1,0 +1,14 @@
+{
+  "colors": {
+    "primary": "#0f766e",
+    "success": "#059669",
+    "danger": "#dc2626",
+    "warning": "#f59e0b",
+    "bg": "#f1f5f9",
+    "surface": "#ffffff",
+    "text": "#0f172a",
+    "muted": "#64748b",
+    "border": "#cbd5e1"
+  }
+}
+

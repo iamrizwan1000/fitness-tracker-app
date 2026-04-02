@@ -2,6 +2,8 @@ export type AuthUser = {
   id: number;
   name: string;
   email: string;
+  /** When true, client may call admin-only engagement routes. */
+  is_admin?: boolean;
 };
 
 export type AuthSuccessData = {

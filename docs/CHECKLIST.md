@@ -15,10 +15,10 @@ This checklist tracks the plan in `PLAN.md`. Checkboxes will be updated as work 
 - [x] Backend: API scaffold (`/api/v1`) + versioning approach
 - [x] Backend: auth (email/password), password reset
 - [x] Backend: profile onboarding endpoints
-- [ ] Backend: daily check-in endpoints
-- [ ] Backend: plan storage + retrieval (Today Plan)
-- [ ] Backend: logging endpoints (workout/habit/focus)
-- [ ] Backend: streak + consistency score calculation
+- [x] Backend: daily check-in endpoints
+- [x] Backend: plan storage + retrieval (Today Plan)
+- [x] Backend: logging endpoints (workout/habit/focus)
+- [x] Backend: streak + consistency score calculation
 - [ ] Mobile: auth screens + token storage
 - [ ] Mobile: onboarding flow
 - [ ] Mobile: daily check-in UI
@@ -29,13 +29,14 @@ This checklist tracks the plan in `PLAN.md`. Checkboxes will be updated as work 
 - [ ] Mobile: progress screen (streak + weekly recap)
 
 ### Milestone B — Engagement engine
-- [ ] Weekly recap endpoints (summary)
-- [ ] Card system: define card types + payloads (Daily Win, Workout, PR, Weekly Recap, Challenge Milestone)
+- [x] Backend: weekly recap endpoint (`GET /recap/weekly`) + share card catalog
+- [x] Card system: define card types + payloads (catalog in `config/share_cards.php`; recap embeds `WeeklyRecap` payload)
 - [ ] Mobile: render share cards (image generation) + share sheet
-- [ ] Challenges: create/join challenge
-- [ ] Challenges: leaderboards (consistency-based)
-- [ ] Social: reactions/cheers inside challenges
-- [ ] Social: limited comments + report/block (minimum safety)
+- [x] Backend: challenges API (create/join/detail/list)
+- [x] Backend: leaderboards (consistency-based)
+- [x] Backend: cheers + comments + comment reports (auto-hide)
+- [x] Backend: challenge reports (auto-hide after threshold) + user block list + admin moderation endpoints
+- [x] Backend: notification scheduling scaffold (scheduler + queued job + delivery tracking)
 - [ ] Notifications: check-in reminder
 - [ ] Notifications: unfinished plan reminder
 - [ ] Notifications: weekly recap reminder
@@ -69,10 +70,10 @@ This checklist tracks the plan in `PLAN.md`. Checkboxes will be updated as work 
 - [ ] 1:1 messaging (only with moderation + safety controls)
 
 ### Real-world readiness (required)
-- [ ] Analytics: funnel events (install→onboard→check-in→day2/day7→paywall→purchase)
+- [x] Analytics: funnel events (install→onboard→check-in→day2/day7→paywall→purchase) — `POST /analytics/events`
 - [ ] Crash reporting
-- [ ] Rate limiting + abuse prevention
+- [x] Rate limiting + abuse prevention (auth/write/read throttles, per-user challenge create cap, reports/blocking)
 - [ ] Privacy policy + terms (store requirement)
 - [ ] Backups + monitoring
-- [ ] Basic admin tools (users, flags/reports, challenges)
+- [x] Basic admin tools (challenge hidden queue + unhide via `users.is_admin`; expand as needed)
 

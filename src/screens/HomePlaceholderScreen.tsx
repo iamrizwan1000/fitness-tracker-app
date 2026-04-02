@@ -1,7 +1,17 @@
+import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import type { CompositeNavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { BarChart3, CheckCircle2, ChevronRight, ClipboardList, Flame, Sparkles, Sun } from 'lucide-react-native';
-import React, { useCallback, useState } from 'react';
+import {
+  BarChart3,
+  CheckCircle2,
+  ChevronRight,
+  ClipboardList,
+  Flame,
+  Sparkles,
+  Sun,
+} from 'lucide-react-native';
+import React, { useCallback } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -11,7 +21,7 @@ import {
   View,
 } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../auth/AuthContext';
 import type { HabitType, PlanItemType, TodayPlanItem, WorkoutLogEntry } from '../api/dailyLoopApi';
 import { TodayPlanItemCard } from '../components/daily';
@@ -21,15 +31,8 @@ import { AppText, Button, Heading, IconBubble } from '../components/ui';
 import { copy } from '../config/copy';
 import { formatShortDisplayDate } from '../lib/formatDisplayDate';
 import { useTodayDashboard } from '../hooks/useTodayDashboard';
-import { clearOnboardingLocalState } from '../storage/onboardingStorage';
-import { resetWelcomeCompletion } from '../storage/welcomeStorage';
-import type { MainStackParamList } from '../navigation/types';
-import { ThemeShowcaseScreen } from './ThemeShowcaseScreen';
+import type { MainTabParamList, TodayStackParamList } from '../navigation/types';
 import { useTheme } from '../theme';
-
-type HomePlaceholderScreenProps = {
-  onResetWelcome?: () => void;
-};
 
 function planTypeLabel(type: PlanItemType): string {
   switch (type) {
@@ -151,14 +154,16 @@ function guessHabitTypeFromTitle(title: string): HabitType | undefined {
   return undefined;
 }
 
-type HomeNav = NativeStackNavigationProp<MainStackParamList>;
+type HomeNav = CompositeNavigationProp<
+  NativeStackNavigationProp<TodayStackParamList, 'Home'>,
+  BottomTabNavigationProp<MainTabParamList>
+>;
 
-export function HomePlaceholderScreen({ onResetWelcome }: HomePlaceholderScreenProps) {
+export function HomePlaceholderScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<HomeNav>();
-  const { user, token, signOut } = useAuth();
-  const [showThemeDev, setShowThemeDev] = useState(false);
+  const { user, token } = useAuth();
   const {
     today,
     summary,
@@ -170,34 +175,9 @@ export function HomePlaceholderScreen({ onResetWelcome }: HomePlaceholderScreenP
     completeItem,
   } = useTodayDashboard(token);
 
-  const handleReplayWelcome = useCallback(async () => {
-    await resetWelcomeCompletion();
-    await clearOnboardingLocalState();
-    onResetWelcome?.();
-  }, [onResetWelcome]);
-
-  const handleLogout = useCallback(async () => {
-    await signOut();
-  }, [signOut]);
-
   const streakDays = summary?.current_streak_days ?? today?.streaks.current_streak_days ?? 0;
   const consistency =
     summary?.week.consistency_score ?? today?.scores.weekly_consistency_score ?? 0;
-
-  if (showThemeDev && __DEV__) {
-    return (
-      <View style={styles.flex}>
-        <SafeAreaView
-          style={[styles.devBar, { backgroundColor: theme.colors.surface }]}
-          edges={['top']}>
-          <Button variant="ghost" size="sm" onPress={() => setShowThemeDev(false)}>
-            {copy.home.closeThemeTools}
-          </Button>
-        </SafeAreaView>
-        <ThemeShowcaseScreen />
-      </View>
-    );
-  }
 
   const hasCheckin = Boolean(today?.checkin);
 
@@ -376,99 +356,8 @@ export function HomePlaceholderScreen({ onResetWelcome }: HomePlaceholderScreenP
                     </PressableScale>
                   </Animated.View>
 
-                  <View style={[styles.statRow, { gap: theme.spacing.md }]}>
-                    <Animated.View entering={FadeInDown.duration(360).delay(100)} style={{ flex: 1, minWidth: 0 }}>
-                      <SurfaceCard
-                        variant="elevated"
-                        style={[
-                          styles.statBubble,
-                          {
-                            gap: theme.spacing.xs,
-                            borderLeftWidth: 4,
-                            borderLeftColor: theme.colors.primary,
-                          },
-                        ]}>
-                        <IconBubble icon={BarChart3} size="sm" tone="primary" />
-                        <AppText variant="caption" color="muted">
-                          {copy.home.statConsistencyCaption}
-                        </AppText>
-                        <AppText variant="h2" style={{ color: theme.colors.primary }}>
-                          {copy.home.consistencyValue(consistency)}
-                        </AppText>
-                        <AppText variant="caption" color="secondary" numberOfLines={2}>
-                          {copy.home.weekLabel}
-                        </AppText>
-                      </SurfaceCard>
-                    </Animated.View>
-                    <Animated.View entering={FadeInDown.duration(360).delay(160)} style={{ flex: 1, minWidth: 0 }}>
-                      <SurfaceCard
-                        variant="elevated"
-                        style={[
-                          styles.statBubble,
-                          {
-                            gap: theme.spacing.xs,
-                            borderLeftWidth: 4,
-                            borderLeftColor: theme.colors.accent,
-                          },
-                        ]}>
-                        <IconBubble icon={Flame} size="sm" tone="warm" />
-                        <AppText variant="caption" color="muted">
-                          {copy.home.statStreakCaption}
-                        </AppText>
-                        <AppText variant="h2" style={{ color: theme.colors.accent }}>
-                          {streakDays}
-                        </AppText>
-                        <AppText variant="caption" color="secondary">
-                          {copy.home.streakDaysLabel(streakDays)} on your streak
-                        </AppText>
-                      </SurfaceCard>
-                    </Animated.View>
-                  </View>
-
-                  {summary ? (
-                    <Animated.View entering={FadeIn.duration(420).delay(120)}>
-                      <SurfaceCard
-                        variant="inset"
-                        style={{
-                          gap: theme.spacing.sm,
-                          borderWidth: StyleSheet.hairlineWidth,
-                          borderColor: theme.colors.borderStrong,
-                          backgroundColor: theme.colors.surfaceSoft,
-                        }}>
-                        <AppText variant="overline" color="secondary" style={{ letterSpacing: 0.8 }}>
-                          {copy.home.weekLabel}
-                        </AppText>
-                        <AppText variant="bodySmall" color="secondary">
-                          {copy.home.weekRange(summary.week.start_date, summary.week.end_date)}
-                        </AppText>
-                        <AppText variant="caption" color="muted" style={{ lineHeight: 18 }}>
-                          {copy.home.weekBreakdown(
-                            summary.week.workouts_completed,
-                            summary.week.habit_days_completed,
-                            summary.week.focus_sessions_completed,
-                          )}
-                        </AppText>
-                      </SurfaceCard>
-                    </Animated.View>
-                  ) : (
-                    <Animated.View entering={FadeIn.duration(420).delay(120)}>
-                      <SurfaceCard
-                        variant="inset"
-                        style={{
-                          gap: theme.spacing.xs,
-                          backgroundColor: theme.colors.surfaceSoft,
-                          borderWidth: StyleSheet.hairlineWidth,
-                          borderColor: theme.colors.border,
-                        }}>
-                        <AppText variant="caption" color="muted">
-                          {copy.home.weekHint}
-                        </AppText>
-                      </SurfaceCard>
-                    </Animated.View>
-                  )}
-
-                  <View style={{ gap: theme.spacing.md, marginTop: theme.spacing.sm }}>
-                    <Animated.View entering={FadeInDown.duration(340).delay(140)} style={styles.planHeaderBlock}>
+                  <View style={{ gap: theme.spacing.md, marginTop: theme.spacing.xs }}>
+                    <Animated.View entering={FadeInDown.duration(340).delay(90)} style={styles.planHeaderBlock}>
                       <View style={styles.planAccentRule}>
                         <View
                           style={[styles.planAccentBar, { backgroundColor: theme.colors.accent }]}
@@ -490,7 +379,7 @@ export function HomePlaceholderScreen({ onResetWelcome }: HomePlaceholderScreenP
                       </View>
                     </Animated.View>
                     {!today.checkin ? (
-                      <Animated.View entering={FadeIn.duration(380).delay(180)}>
+                      <Animated.View entering={FadeIn.duration(380).delay(130)}>
                         <SurfaceCard
                           variant="flat"
                           style={{
@@ -558,6 +447,123 @@ export function HomePlaceholderScreen({ onResetWelcome }: HomePlaceholderScreenP
                       );
                     })}
                   </View>
+
+                  <View style={[styles.statRow, { gap: theme.spacing.md, marginTop: theme.spacing.md }]}>
+                    <Animated.View entering={FadeInDown.duration(360).delay(80)} style={{ flex: 1, minWidth: 0 }}>
+                      <SurfaceCard
+                        variant="elevated"
+                        style={[
+                          styles.statBubble,
+                          {
+                            gap: theme.spacing.xs,
+                            borderLeftWidth: 4,
+                            borderLeftColor: theme.colors.primary,
+                          },
+                        ]}>
+                        <IconBubble icon={BarChart3} size="sm" tone="primary" />
+                        <AppText variant="caption" color="muted">
+                          {copy.home.statConsistencyCaption}
+                        </AppText>
+                        <AppText variant="h2" style={{ color: theme.colors.primary }}>
+                          {copy.home.consistencyValue(consistency)}
+                        </AppText>
+                        <AppText variant="caption" color="secondary" numberOfLines={2}>
+                          {copy.home.weekLabel}
+                        </AppText>
+                      </SurfaceCard>
+                    </Animated.View>
+                    <Animated.View entering={FadeInDown.duration(360).delay(120)} style={{ flex: 1, minWidth: 0 }}>
+                      <SurfaceCard
+                        variant="elevated"
+                        style={[
+                          styles.statBubble,
+                          {
+                            gap: theme.spacing.xs,
+                            borderLeftWidth: 4,
+                            borderLeftColor: theme.colors.accent,
+                          },
+                        ]}>
+                        <IconBubble icon={Flame} size="sm" tone="warm" />
+                        <AppText variant="caption" color="muted">
+                          {copy.home.statStreakCaption}
+                        </AppText>
+                        <AppText variant="h2" style={{ color: theme.colors.accent }}>
+                          {streakDays}
+                        </AppText>
+                        <AppText variant="caption" color="secondary">
+                          {copy.home.streakDaysLabel(streakDays)} on your streak
+                        </AppText>
+                      </SurfaceCard>
+                    </Animated.View>
+                  </View>
+
+                  {summary ? (
+                    <Animated.View entering={FadeIn.duration(420).delay(100)}>
+                      <SurfaceCard
+                        variant="inset"
+                        style={{
+                          gap: theme.spacing.sm,
+                          borderWidth: StyleSheet.hairlineWidth,
+                          borderColor: theme.colors.borderStrong,
+                          backgroundColor: theme.colors.surfaceSoft,
+                        }}>
+                        <AppText variant="overline" color="secondary" style={{ letterSpacing: 0.8 }}>
+                          {copy.home.weekLabel}
+                        </AppText>
+                        <AppText variant="bodySmall" color="secondary">
+                          {copy.home.weekRange(summary.week.start_date, summary.week.end_date)}
+                        </AppText>
+                        <AppText variant="caption" color="muted" style={{ lineHeight: 18 }}>
+                          {copy.home.weekBreakdown(
+                            summary.week.workouts_completed,
+                            summary.week.habit_days_completed,
+                            summary.week.focus_sessions_completed,
+                          )}
+                        </AppText>
+                      </SurfaceCard>
+                    </Animated.View>
+                  ) : (
+                    <Animated.View entering={FadeIn.duration(420).delay(100)}>
+                      <SurfaceCard
+                        variant="inset"
+                        style={{
+                          gap: theme.spacing.xs,
+                          backgroundColor: theme.colors.surfaceSoft,
+                          borderWidth: StyleSheet.hairlineWidth,
+                          borderColor: theme.colors.border,
+                        }}>
+                        <AppText variant="caption" color="muted">
+                          {copy.home.weekHint}
+                        </AppText>
+                      </SurfaceCard>
+                    </Animated.View>
+                  )}
+
+                  <Animated.View entering={FadeInDown.duration(340).delay(100)}>
+                    <SurfaceCard variant="elevated" style={{ gap: theme.spacing.sm }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
+                        <IconBubble icon={Sparkles} size="sm" tone="warm" />
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          <AppText variant="overline" color="secondary" style={{ letterSpacing: 0.8 }}>
+                            {copy.home.engageHubEyebrow}
+                          </AppText>
+                          <AppText variant="body" style={{ fontWeight: '600', marginTop: 4 }}>
+                            {copy.home.engageHubTitle}
+                          </AppText>
+                          <AppText variant="caption" color="muted" style={{ marginTop: 4, lineHeight: 18 }}>
+                            {copy.home.engageHubSub}
+                          </AppText>
+                        </View>
+                      </View>
+                      <Button
+                        variant="outline"
+                        fullWidth
+                        onPress={() => navigation.navigate('Engage', { screen: 'EngageHome' })}
+                        accessibilityLabel={copy.home.engageHubCta}>
+                        {copy.home.engageHubCta}
+                      </Button>
+                    </SurfaceCard>
+                  </Animated.View>
                 </>
               ) : null}
             </>
@@ -575,24 +581,9 @@ export function HomePlaceholderScreen({ onResetWelcome }: HomePlaceholderScreenP
             </SurfaceCard>
           )}
 
-          <View style={{ gap: theme.spacing.md }}>
-            <Button variant="outline" fullWidth onPress={handleLogout}>
-              {copy.home.logOut}
-            </Button>
-            <AppText variant="caption" color="muted" style={{ textAlign: 'center' }}>
-              {copy.home.logOutHint}
-            </AppText>
-            {__DEV__ ? (
-              <View style={{ gap: theme.spacing.sm }}>
-                <Button variant="secondary" fullWidth onPress={() => setShowThemeDev(true)}>
-                  {copy.home.themeTools}
-                </Button>
-                <Button variant="outline" fullWidth onPress={handleReplayWelcome}>
-                  {copy.home.replayWelcome}
-                </Button>
-              </View>
-            ) : null}
-          </View>
+          <AppText variant="caption" color="muted" style={{ textAlign: 'center' }}>
+            {copy.home.settingsFooterHint}
+          </AppText>
         </ScreenContent>
       </ScrollView>
     </View>
@@ -603,10 +594,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scrollContent: {
     flexGrow: 1,
-  },
-  devBar: {
-    paddingHorizontal: 8,
-    paddingBottom: 4,
   },
   heroCard: {
     paddingVertical: 18,

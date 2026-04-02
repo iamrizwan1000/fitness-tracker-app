@@ -12,11 +12,11 @@ import { AmbientBackdrop, ScreenContent, ScreenHeroCard, SurfaceCard } from '../
 import { AppText, Button, FormField, QuickPickChip, TextField } from '../../components/ui';
 import { copy } from '../../config/copy';
 import { formatLongDisplayDate } from '../../lib/formatDisplayDate';
-import type { MainStackParamList } from '../../navigation/types';
+import type { TodayStackParamList } from '../../navigation/types';
 import { useTheme } from '../../theme';
 
-type Nav = NativeStackNavigationProp<MainStackParamList, 'WorkoutLog'>;
-type Route = RouteProp<MainStackParamList, 'WorkoutLog'>;
+type Nav = NativeStackNavigationProp<TodayStackParamList, 'WorkoutLog'>;
+type Route = RouteProp<TodayStackParamList, 'WorkoutLog'>;
 
 const DURATION_PRESETS = [30, 45, 60, 90] as const;
 const REPS_PRESETS = [8, 10, 12, 15, 20] as const;

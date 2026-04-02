@@ -22,3 +22,4 @@ export { Checkbox, type CheckboxProps } from './Checkbox';
 export { RadioGroup, RadioOption, type RadioGroupProps, type RadioOptionProps } from './Radio';
 export { SwitchField, type SwitchFieldProps } from './SwitchField';
 export { QuickPickChip, type QuickPickChipProps } from './QuickPickChip';
+export { DatePickerField, type DatePickerFieldProps } from './DatePickerField';

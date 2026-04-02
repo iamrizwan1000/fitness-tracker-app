@@ -2,11 +2,13 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
 } from 'react';
 import type { ColorSchemeName } from 'react-native';
 import { useColorScheme } from 'react-native';
+import { loadStoredColorMode, saveStoredColorMode } from '../storage/themeModeStorage';
 import { createTheme } from './theme';
 import type { Theme } from './types';
 
@@ -36,6 +38,14 @@ export function ThemeProvider({
   const systemScheme = useColorScheme();
   const [colorMode, setColorModeState] = useState<ColorMode>(initialColorMode);
 
+  useEffect(() => {
+    void loadStoredColorMode().then(stored => {
+      if (stored) {
+        setColorModeState(stored);
+      }
+    });
+  }, []);
+
   const resolvedScheme = useMemo((): 'light' | 'dark' => {
     if (colorMode === 'system') {
       return systemScheme === 'dark' ? 'dark' : 'light';
@@ -47,6 +57,7 @@ export function ThemeProvider({
 
   const setColorMode = useCallback((mode: ColorMode) => {
     setColorModeState(mode);
+    void saveStoredColorMode(mode);
   }, []);
 
   const toggleLightDark = useCallback(() => {

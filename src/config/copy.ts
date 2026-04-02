@@ -2,6 +2,8 @@
  * All user-visible static copy. Import from here — do not hardcode UI strings in screens.
  */
 
+import { formatYmdRange } from '../lib/formatDisplayDate';
+
 export type WelcomeSlide = {
   id: string;
   visual: string;
@@ -19,12 +21,45 @@ export const copy = {
 
   nav: {
     homeTitle: 'Today',
+    weeklyRecapTitle: 'Weekly recap',
+    challengesTitle: 'Challenges',
+    createChallengeTitle: 'New challenge',
+    challengeDetailTitle: 'Challenge',
+    blockedUsersTitle: 'Blocked people',
+    adminHiddenChallengesTitle: 'Hidden challenges',
+    tabToday: 'Today',
+    tabEngage: 'Engage',
+    tabSettings: 'Settings',
+    settingsTitle: 'Settings',
+    engageHomeTitle: 'Engage',
+  },
+
+  settings: {
+    appearanceSection: 'Appearance',
+    appearanceHint: 'Use System to follow your device, or lock the app to light or dark.',
+    modeSystem: 'System',
+    modeLight: 'Light',
+    modeDark: 'Dark',
+    modeSystemSub: 'Match device',
+    modeLightSub: 'Bright UI',
+    modeDarkSub: 'Dimmed UI',
+    accountSection: 'Account',
+    signedInAs: (name: string, email: string) => `${name} · ${email}`,
+    privacySection: 'Privacy & safety',
+    adminSection: 'Administration',
+    openBlocked: 'Blocked people',
+    openBlockedSub: 'Manage who you have blocked',
+    openAdminHidden: 'Hidden challenges',
+    openAdminHiddenSub: 'Review reported challenges',
+    devSection: 'Developer',
   },
 
   common: {
     back: 'Back',
     backChevron: '‹',
     goBackA11y: 'Go back',
+    cancel: 'Cancel',
+    done: 'Done',
   },
 
   accessibility: {
@@ -223,7 +258,7 @@ export const copy = {
     weekHint: 'Workouts logged — start your streak from the plan tab.',
     /** Live data from GET /progress/summary */
     consistencyValue: (pct: number) => `${pct}%`,
-    weekRange: (start: string, end: string) => `${start} → ${end}`,
+    weekRange: (start: string, end: string) => formatYmdRange(start, end),
     weekBreakdown: (workouts: number, habits: number, focus: number) =>
       `Workout days ${workouts} · Habit days ${habits} · Focus days ${focus}`,
     streakLine: (days: number) =>
@@ -265,6 +300,98 @@ export const copy = {
     logWorkout: 'Log workout',
     logHabit: 'Log habit',
     logFocus: 'Log focus',
+    engagementEyebrow: 'Engagement',
+    openWeeklyRecap: 'Weekly recap',
+    weeklyRecapCardSub: 'Streak, consistency, and your week in review',
+    openChallenges: 'Challenges',
+    challengesCardSub: 'Groups, leaderboard, and cheers',
+    openBlockedUsers: 'Blocked people',
+    blockedUsersCardSub: 'Manage who you have blocked',
+    openAdminHiddenChallenges: 'Review hidden challenges',
+    adminHiddenChallengesCardSub: 'Admin: unhide after review',
+    engageHubEyebrow: 'Engage',
+    engageHubTitle: 'Recap & challenges',
+    engageHubSub:
+      'Your week in review, group challenges, and blocked accounts — open the Engage tab.',
+    engageHubCta: 'Open Engage',
+    settingsFooterHint: 'Account, appearance, and sign out live in the Settings tab.',
+  },
+
+  engagement: {
+    recapHeadline: 'Your week',
+    recapShare: 'Share summary',
+    recapWeekRange: (start: string, end: string) => formatYmdRange(start, end),
+    recapStreak: (n: number) => `${n}-day streak`,
+    recapSuccessDays: (n: number) => `${n} of 7 strong days`,
+    recapDayMet: '2/3+',
+    recapDayItems: (n: number) => `${n}/3 items`,
+    recapLoadError: 'Could not load recap.',
+    recapEmptyDays: 'No day rows yet.',
+    challengesEmpty: 'No active challenges right now.',
+    challengesLoadError: 'Could not load challenges.',
+    challengeParticipants: (n: number) =>
+      n === 1 ? '1 participant' : `${n} participants`,
+    challengeJoin: 'Join challenge',
+    challengeJoined: 'You’re in',
+    challengeLoading: 'Loading…',
+    leaderboardTitle: 'Leaderboard',
+    leaderboardEmpty: 'No scores yet.',
+    leaderboardRowMeta: (score: number, cheers: number) =>
+      `${score} consistency day${score === 1 ? '' : 's'} · ${cheers} cheer${cheers === 1 ? '' : 's'}`,
+    cheer: 'Cheer',
+    cheerDone: 'Cheered',
+    commentsTitle: 'Comments',
+    commentPlaceholder: 'Say something encouraging…',
+    postComment: 'Post',
+    reportComment: 'Report',
+    reportConfirmTitle: 'Report this comment?',
+    reportConfirmBody: 'Offensive or spam content helps us keep groups safe.',
+    reportSubmit: 'Report',
+    createTitleLabel: 'Title',
+    createStartLabel: 'Start date',
+    createEndLabel: 'End date',
+    createDateHint: 'Tap the field to open the calendar',
+    createDescriptionLabel: 'Description (optional)',
+    createSubmit: 'Create challenge',
+    createValidation: 'Title is required.',
+    createEndBeforeStart: 'End date must be on or after the start date.',
+    shareCardTypesTitle: 'Share card layouts',
+    shareCardTypesHint: 'Server catalog for shareable cards (e.g. daily win, weekly recap).',
+    recapHadPlan: 'Plan scheduled',
+    recapNoPlan: 'No plan that day',
+    challengeDetailError: 'Could not load this challenge.',
+    joinError: 'Could not join. It may have ended.',
+    commentError: 'Could not post comment.',
+    cheerError: 'Could not send cheer.',
+    reportError: 'Could not submit report.',
+    reportChallenge: 'Report challenge',
+    reportChallengeConfirmTitle: 'Report this challenge?',
+    reportChallengeConfirmBody: 'Spam or abuse reports help moderators hide inappropriate challenges.',
+    challengeHiddenFromListing: 'Hidden from public listing (under review).',
+    blockUser: 'Block',
+    blockUserConfirmTitle: 'Block this person?',
+    blockUserConfirmBody: 'You will not see each other’s cheers or comments in challenges.',
+    blockError: 'Could not update block.',
+    blockedUsersEmpty: 'You have not blocked anyone.',
+    blockedUsersLoadError: 'Could not load blocked people.',
+    unblock: 'Unblock',
+    unblockError: 'Could not unblock.',
+    blockedPeopleIntro:
+      'Anyone you block here is hidden from your challenge interactions until you unblock them.',
+    blockSuccessTitle: 'Person blocked',
+    blockSuccessBody: (name: string) =>
+      `You blocked ${name}. You can unblock them anytime from this screen or Blocked people.`,
+    blockSuccessUnblockNow: 'Unblock now',
+    blockSuccessOk: 'OK',
+    leaderboardBlockedHint: 'You blocked this person',
+    pullToRefresh: 'Pull to refresh',
+    manageBlockedLink: 'Blocked people list',
+    unblockHint: 'Tap to restore challenge interactions',
+    adminHiddenEmpty: 'No hidden challenges.',
+    adminHiddenLoadError: 'Could not load hidden challenges.',
+    adminHiddenReports: (n: number) => `${n} report${n === 1 ? '' : 's'}`,
+    adminUnhide: 'Unhide',
+    adminUnhideError: 'Could not unhide challenge.',
   },
 
   dailyLoop: {

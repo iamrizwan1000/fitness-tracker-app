@@ -6,6 +6,14 @@ jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock
 
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
 
+jest.mock('@react-native-community/datetimepicker', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  const Mock = () => React.createElement(View, { testID: 'datetime-picker' });
+  Mock.DateTimePickerAndroid = { open: jest.fn() };
+  return { __esModule: true, default: Mock, DateTimePickerAndroid: Mock.DateTimePickerAndroid };
+});
+
 require('react-native-reanimated').setUpTests();
 
 jest.mock('react-native-svg', () => {

@@ -12,11 +12,11 @@ import { AmbientBackdrop, ScreenContent, ScreenHeroCard, SurfaceCard } from '../
 import { AppText, Button, QuickPickChip, TextField } from '../../components/ui';
 import { copy } from '../../config/copy';
 import { formatLongDisplayDate } from '../../lib/formatDisplayDate';
-import type { MainStackParamList } from '../../navigation/types';
+import type { TodayStackParamList } from '../../navigation/types';
 import { useTheme } from '../../theme';
 
-type Nav = NativeStackNavigationProp<MainStackParamList, 'FocusLog'>;
-type Route = RouteProp<MainStackParamList, 'FocusLog'>;
+type Nav = NativeStackNavigationProp<TodayStackParamList, 'FocusLog'>;
+type Route = RouteProp<TodayStackParamList, 'FocusLog'>;
 
 const FOCUS_MINUTE_PRESETS = [15, 25, 30, 45, 60, 90] as const;
 

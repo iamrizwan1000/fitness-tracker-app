@@ -13,11 +13,11 @@ import { AmbientBackdrop, ScreenContent, ScreenHeroCard, SurfaceCard } from '../
 import { AppText, Button, QuickPickChip, TextField } from '../../components/ui';
 import { copy } from '../../config/copy';
 import { formatLongDisplayDate } from '../../lib/formatDisplayDate';
-import type { MainStackParamList } from '../../navigation/types';
+import type { TodayStackParamList } from '../../navigation/types';
 import { useTheme } from '../../theme';
 
-type Nav = NativeStackNavigationProp<MainStackParamList, 'HabitLog'>;
-type Route = RouteProp<MainStackParamList, 'HabitLog'>;
+type Nav = NativeStackNavigationProp<TodayStackParamList, 'HabitLog'>;
+type Route = RouteProp<TodayStackParamList, 'HabitLog'>;
 
 const HABIT_TILES: { type: HabitType; icon: LucideIcon; label: string }[] = [
   { type: 'Water', icon: Droplets, label: 'Water' },
